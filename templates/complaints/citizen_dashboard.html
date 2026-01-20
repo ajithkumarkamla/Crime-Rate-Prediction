@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">My Complaints</h2>
+        <p class="text-muted">Track the status of your reported incidents.</p>
+    </div>
+    <a href="{% url 'file_complaint' %}" class="btn btn-danger"><i class="fas fa-plus me-1"></i> New Complaint</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4 py-3 text-uppercase small text-muted font-weight-bold">ID</th>
+                        <th class="py-3 text-uppercase small text-muted font-weight-bold">Type</th>
+                        <th class="py-3 text-uppercase small text-muted font-weight-bold">Date Reported</th>
+                        <th class="py-3 text-uppercase small text-muted font-weight-bold">Status</th>
+                        <th class="pe-4 py-3 text-end text-uppercase small text-muted font-weight-bold">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in complaints %}
+                    <tr>
+                        <td class="ps-4 fw-bold">#{{ c.id }}</td>
+                        <td>
+                            <span class="d-flex align-items-center">
+                                <div class="icon-square bg-light text-dark rounded-circle p-2 me-2"
+                                    style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                                {{ c.get_crime_type_display }}
+                            </span>
+                        </td>
+                        <td class="text-muted">{{ c.created_at|date:"M d, Y" }} <small>{{ c.created_at|time:"H:i"
+                                }}</small></td>
+                        <td>
+                            {% if c.status == 'Pending' %}
+                            <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i> Pending</span>
+                            {% elif c.status == 'Under Investigation' %}
+                            <span class="badge bg-info text-dark"><i class="fas fa-search me-1"></i>
+                                Investigating</span>
+                            {% elif c.status == 'Solved' %}
+                            <span class="badge bg-success"><i class="fas fa-check me-1"></i> Solved</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Closed</span>
+                            {% endif %}
+                        </td>
+                        <td class="pe-4 text-end">
+                            <button class="btn btn-sm btn-outline-secondary rounded-pill">Details</button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <img src="https://cdni.iconscout.com/illustration/premium/thumb/empty-state-2130362-1800926.png"
+                                alt="Empty" style="max-height: 150px; opacity: 0.5;">
+                            <p class="text-muted mt-3">No complaints filed yet.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card mt-4">
+            <div class="card-header bg-dark text-white">Update Case Status: #{{ complaint.id }}</div>
+            <div class="card-body">
+                <p><strong>Crime Type:</strong> {{ complaint.get_crime_type_display }}</p>
+                <p><strong>Description:</strong> {{ complaint.description }}</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="status" class="form-label">New Status</label>
+                        <select name="status" class="form-select">
+                            <option value="Pending" {% if complaint.status=='Pending' %}selected{% endif %}>Pending
+                            </option>
+                            <option value="Under Investigation" {% if complaint.status=='Under Investigation'
+                                %}selected{% endif %}>Under Investigation</option>
+                            <option value="Solved" {% if complaint.status=='Solved' %}selected{% endif %}>Solved
+                            </option>
+                            <option value="Closed" {% if complaint.status=='Closed' %}selected{% endif %}>Closed
+                            </option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                    <a href="{% url 'police_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

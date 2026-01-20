@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-dark text-white shadow-lg border-0 bg-gradient">
+            <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="fw-bold mb-1">Police Command Center</h2>
+                    <p class="mb-0 text-white-50">Real-time surveillance and crime prediction monitoring.</p>
+                </div>
+                <button class="btn btn-warning fw-bold shadow" onclick="loadHotspots()">
+                    <i class="fas fa-layer-group me-2"></i> Load Predictive Scalp Map
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Map Section -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="fw-bold mb-0"><i class="fas fa-map-marker-alt text-danger me-2"></i>Live Crime Heatmap</h5>
+            </div>
+            <div class="card-body p-0 position-relative">
+                <div id="map-placeholder" class="bg-light d-flex align-items-center justify-content-center"
+                    style="height: 400px;">
+                    <div class="text-center text-muted">
+                        <i class="fas fa-map fa-3x mb-3 opacity-25"></i>
+                        <p>Google Maps Area</p>
+                        <small>(Integrate API Key for Visualization)</small>
+                        <div id="hotspot-list" class="mt-3 text-start bg-white p-3 rounded shadow-sm d-none"
+                            style="max-height: 150px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+                <div id="heatmap-status" class="position-absolute bottom-0 start-0 m-3 badge bg-dark">Ready</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body text-center">
+                <h6 class="text-uppercase text-muted fw-bold small">Total Cases</h6>
+                <h2 class="display-4 fw-bold text-primary">{{ complaints.count }}</h2>
+            </div>
+        </div>
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-0">
+                <h6 class="fw-bold mb-0">High Priority Alerts</h6>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for c in complaints|slice:":3" %}
+                    <li class="list-group-item d-flex justify-content-between align-items-start border-0 px-4 py-3">
+                        <div class="me-auto">
+                            <div class="fw-bold">{{ c.get_crime_type_display }}</div>
+                            <small class="text-muted">{{ c.created_at|timesince }} ago</small>
+                        </div>
+                        <span class="badge bg-danger rounded-pill">New</span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-center text-muted py-4">No active alerts.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">Recent Incidents</h5>
+                <a href="#" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">ID</th>
+                            <th>Reporter</th>
+                            <th>Crime Type</th>
+                            <th>Location</th>
+                            <th>Current Status</th>
+                            <th class="text-end pe-4">Update</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in complaints %}
+                        <tr>
+                            <td class="ps-4 fw-bold">#{{ c.id }}</td>
+                            <td>
+                                <div>{{ c.user.username }}</div>
+                                <small class="text-muted">{{ c.user.phone_number }}</small>
+                            </td>
+                            <td>{{ c.get_crime_type_display }}</td>
+                            <td><a href="https://www.google.com/maps?q={{ c.latitude }},{{ c.longitude }}"
+                                    target="_blank" class="text-decoration-none"><i
+                                        class="fas fa-location-arrow me-1"></i> View Map</a></td>
+                            <td>
+                                <span
+                                    class="badge {% if c.status == 'Pending' %}bg-danger{% elif c.status == 'Solved' %}bg-success{% else %}bg-warning text-dark{% endif %} rounded-pill px-3">
+                                    {{ c.status }}
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'update_status' c.id %}"
+                                    class="btn btn-sm btn-primary rounded-pill px-3">Manage</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function loadHotspots() {
+        document.getElementById('heatmap-status').textContent = "Fetch ML Data...";
+        const listContainer = document.getElementById('hotspot-list');
+        listContainer.classList.remove('d-none');
+
+        fetch('/prediction/api/hotspots/')
+            .then(response => response.json())
+            .then(data => {
+                let html = "<small class='fw-bold mb-2 d-block'>Predicted High-Risk Zones:</small>";
+                data.hotspots.forEach(pt => {
+                    html += `<div class='mb-1 text-danger'><i class='fas fa-circle small me-1'></i> Lat:${pt.lat.toFixed(2)}, Lng:${pt.lng.toFixed(2)} (Risk: High)</div>`;
+                });
+                listContainer.innerHTML = html;
+                document.getElementById('heatmap-status').textContent = "Data Visualized";
+                document.getElementById('heatmap-status').classList.replace('bg-dark', 'bg-success');
+            })
+            .catch(err => console.error(err));
+    }
+</script>
+{% endblock %}

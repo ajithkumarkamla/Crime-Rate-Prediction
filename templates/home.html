@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="hero-section text-center">
+            <h1 class="display-3 fw-bold mb-3">Smarter Policing for Safer Cities</h1>
+            <p class="lead mb-4">Real-time Crime Reporting, Tracking, and AI-Powered Predictive Analytics.</p>
+            {% if not user.is_authenticated %}
+            <div class="d-flex justify-content-center gap-3">
+                <a class="btn btn-danger btn-lg px-4" href="{% url 'register' %}">Report a Crime</a>
+                <a class="btn btn-light btn-lg px-4" href="{% url 'login' %}">Police Login</a>
+            </div>
+            {% else %}
+            <p class="fs-4">Welcome, <span class="fw-bold">{{ user.username }}</span></p>
+            {% if user.role == 'citizen' %}
+            <a class="btn btn-danger btn-lg" href="{% url 'file_complaint' %}"><i class="fas fa-bullhorn me-2"></i>File
+                New Complaint</a>
+            {% elif user.role == 'police' or user.role == 'admin' %}
+            <a class="btn btn-warning btn-lg" href="{% url 'police_dashboard' %}"><i
+                    class="fas fa-chart-line me-2"></i>Access Dashboard</a>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100 text-center p-4">
+            <div class="card-body">
+                <i class="fas fa-map-marked-alt fa-3x text-danger mb-3"></i>
+                <h3 class="card-title">Real-Time Tracking</h3>
+                <p class="card-text text-muted">Track the status of your FIRs instantly. Transparency at every step of
+                    the investigation.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center p-4">
+            <div class="card-body">
+                <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                <h3 class="card-title">AI Predictions</h3>
+                <p class="card-text text-muted">Advanced Machine Learning algorithms analyze historical data to predict
+                    potential crime hotspots.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center p-4">
+            <div class="card-body">
+                <i class="fas fa-shield-virus fa-3x text-success mb-3"></i>
+                <h3 class="card-title">Proactive Safety</h3>
+                <p class="card-text text-muted">Empowering law enforcement to be proactive rather than reactive, making
+                    our streets safer.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

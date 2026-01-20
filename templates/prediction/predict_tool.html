@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-dark text-white pt-4 pb-3">
+                <h4 class="fw-bold"><i class="fas fa-brain me-2"></i>Crime Risk Predictor</h4>
+                <p class="mb-0 text-white-50">Enter parameters to simulate AI risk assessment.</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Latitude</label>
+                            <input type="number" step="any" name="lat" class="form-control" placeholder="19.0760"
+                                required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Longitude</label>
+                            <input type="number" step="any" name="lng" class="form-control" placeholder="72.8777"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Crime Type</label>
+                            <select name="crime_type" class="form-select">
+                                <option value="Theft">Theft</option>
+                                <option value="Robbery">Robbery</option>
+                                <option value="Assault">Assault</option>
+                                <option value="Murder">Murder</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Hour of Day (0-23)</label>
+                            <input type="number" min="0" max="23" name="hour" class="form-control" value="22" required>
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-3">
+                        <button type="submit" class="btn btn-primary btn-lg">Analyze Risk</button>
+                    </div>
+                </form>
+
+                {% if result %}
+                <div class="mt-4 p-4 rounded text-center"
+                    style="background-color: #f8f9fa; border: 2px dashed #dee2e6;">
+                    <h5 class="text-uppercase text-muted small fw-bold">Prediction Result</h5>
+                    <h2 class="display-4 fw-bold" style="color: {{ result.color }}">{{ result.score }}%</h2>
+                    <span class="badge rounded-pill px-3 py-2 bg-{{ result.color }} text-white fs-6">{{ result.label
+                        }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

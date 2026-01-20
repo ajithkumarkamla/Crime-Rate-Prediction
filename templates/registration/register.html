@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center mb-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-gradient bg-danger text-white text-center border-0 pt-4 pb-3">
+                <i class="fas fa-user-plus fa-3x mb-2"></i>
+                <h4 class="fw-bold">Citizen Registration</h4>
+                <p class="mb-0 small opacity-75">Join the network for a safer community</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% for field in form %}
+                    <div class="form-floating mb-3">
+                        <!-- We render the widget manually to ensure class is there (handled by script below for now) or just normal rendering inside floating div -->
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+                        {% if field.errors %}
+                        <div class="text-danger small mt-1 ps-1">{{ field.errors|striptags }}</div>
+                        {% endif %}
+
+                        <!-- Collapsible Help Text to declutter -->
+                        {% if field.help_text %}
+                        <a class="text-decoration-none small text-muted ms-1" data-bs-toggle="collapse"
+                            href="#help-{{ field.id_for_label }}" role="button" aria-expanded="false"
+                            aria-controls="help-{{ field.id_for_label }}">
+                            <i class="fas fa-info-circle"></i> Info
+                        </a>
+                        <div class="collapse" id="help-{{ field.id_for_label }}">
+                            <div class="form-text small ps-1 text-muted">
+                                {{ field.help_text|safe }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-danger btn-lg">Create Account</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer bg-light text-center py-3 border-0">
+                <small class="text-muted">Already registered? <a href="{% url 'login' %}"
+                        class="fw-bold text-danger text-decoration-none">Login Here</a></small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Include 'form-control' and 'placeholder' for Bootstrap 5 Floating Labels to work
+    document.querySelectorAll('input').forEach(input => {
+        input.classList.add('form-control');
+        input.setAttribute('placeholder', 'Required'); // Placeholder is required for floating labels to trigger
+    });
+</script>
+
+<!-- Custom CSS override for this page -->
+<style>
+    .form-floating>.form-control:focus~label {
+        color: var(--accent-color);
+    }
+
+    .form-floating>.form-control {
+        border-radius: 0.5rem;
+        border: 1px solid #cbd5e1;
+    }
+
+    .form-floating>label {
+        color: #64748b;
+    }
+</style>
+{% endblock %}
